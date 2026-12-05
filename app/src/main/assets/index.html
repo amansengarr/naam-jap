@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>नाम जप</title>
+<style>
+:root{--bg:#000;--fg:#e8dcc8;--muted:#8a8070;--accent:#ff9933;--card:#14110c;--ring:#5a3a10;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000}}
+:root[data-theme="dark"]{--bg:#000}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#setup{padding:24px 20px;max-width:440px;margin:0 auto}
+h1{font-size:26px;margin:8px 0 4px;color:var(--accent)}
+p.s{color:var(--muted);margin:0 0 20px;font-size:14px;line-height:1.5}
+label{display:block;margin:16px 0 6px;font-size:14px;color:var(--muted)}
+input[type=text]{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--ring);background:var(--card);color:var(--fg);font-size:18px}
+.row{display:flex;gap:8px}
+.opt{flex:1;padding:12px 4px;text-align:center;border:1px solid var(--ring);border-radius:10px;background:var(--card);font-size:15px}
+.opt.on{border-color:var(--accent);color:var(--accent)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:15px}
+.stat{margin-top:20px;padding:14px;border-radius:12px;background:var(--card);display:flex;justify-content:space-around;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+button{width:100%;margin-top:20px;padding:16px;border:0;border-radius:12px;background:var(--accent);color:#000;font-size:18px;font-weight:700}
+button.g{background:transparent;color:var(--muted);border:1px solid var(--ring);font-weight:400;font-size:14px;padding:10px;margin-top:10px}
+#go{display:none;position:fixed;inset:0;background:#000;touch-action:none}
+#dot{position:absolute;left:50%;width:84px;height:84px;margin-left:-42px;border-radius:50%;border:2px solid #4a3010;background:#140c02;display:flex;align-items:center;justify-content:center;color:#7a5a30;font-size:20px;box-shadow:0 0 14px #2a1804}
+#dot.hit{background:#2a1a06}
+#exit{position:absolute;top:0;left:0;width:90px;height:90px}
+</style>
+</head>
+<body>
+<div id="setup">
+  <h1>🕉 नाम जप</h1>
+  <p class="s">शुरू करने पर स्क्रीन काली हो जाएगी। सिर्फ़ एक हल्का सा गोला दिखेगा, उसी पर टैप करने से जप गिना जाएगा।</p>
+  <label>जप का नाम</label>
+  <input type="text" id="name" value="राम" autocomplete="off">
+  <label>गोला कहाँ दिखे</label>
+  <div class="row" id="pos">
+    <div class="opt" data-p="82">नीचे</div>
+    <div class="opt" data-p="50">बीच में</div>
+    <div class="opt" data-p="18">ऊपर</div>
+  </div>
+  <div class="chk"><input type="checkbox" id="show"><label for="show" style="margin:0;color:var(--fg)">गोले में गिनती भी दिखाएँ</label></div>
+  <div class="stat"><div><b id="tot">0</b><span>कुल जप</span></div><div><b id="mala">0</b><span>माला (108)</span></div><div><b id="rem">108</b><span>माला पूरी होने में</span></div></div>
+  <button id="start">शुरू करें</button>
+  <button class="g" id="reset">इस नाम की गिनती शून्य करें</button>
+  <p class="s" style="margin-top:20px;font-size:13px">बाहर निकलने के लिए: जप के दौरान ऊपर-बाएँ कोने को डेढ़ सेकंड दबाए रखें। हर टैप पर हल्का कंपन होगा (सिर्फ़ Android पर), और 108 पूरे होने पर लंबा कंपन।</p>
+</div>
+
+<div id="go"><div id="exit"></div><div id="dot"></div></div>
+
+<script>
+(function(){
+  var K='naamjap.v1', S={counts:{},pos:'82',show:false,name:'राम'}, wl=null;
+  try{var r=localStorage.getItem(K); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+  var $=function(i){return document.getElementById(i)};
+  var nameEl=$('name'),dot=$('dot'),go=$('go'),setup=$('setup');
+  nameEl.value=S.name; $('show').checked=S.show;
+  function cur(){return S.counts[nameEl.value.trim()||'जप']||0}
+  function refresh(){
+    var t=cur(); $('tot').textContent=t; $('mala').textContent=Math.floor(t/108); $('rem').textContent=108-(t%108);
+    document.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',o.dataset.p===S.pos)});
+  }
+  document.querySelectorAll('.opt').forEach(function(o){o.addEventListener('click',function(){S.pos=o.dataset.p;save();refresh()})});
+  nameEl.addEventListener('input',refresh);
+  $('show').addEventListener('change',function(){S.show=this.checked;save()});
+  $('reset').addEventListener('click',function(){S.counts[nameEl.value.trim()||'जप']=0;save();refresh()});
+
+  async function lock(){try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen')}}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(go.style.display==='block'&&document.visibilityState==='visible')lock()});
+
+  function buzz(p){try{if(window.AndroidBridge){AndroidBridge.vibrate(JSON.stringify([].concat(p)));return}if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+  function paint(){dot.textContent=S.show?cur():''}
+
+  $('start').addEventListener('click',function(){
+    S.name=nameEl.value.trim()||'जप'; save();
+    setup.style.display='none'; go.style.display='block';
+    dot.style.top=S.pos+'%'; dot.style.marginTop='-42px'; paint();
+    try{var el=document.documentElement; if(el.requestFullscreen)el.requestFullscreen().catch(function(){})}catch(e){}
+    lock();
+  });
+
+  dot.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    var k=S.name; S.counts[k]=(S.counts[k]||0)+1; save();
+    var t=S.counts[k];
+    buzz(t%108===0?[250,120,250,120,400]:25);
+    dot.classList.add('hit'); setTimeout(function(){dot.classList.remove('hit')},90);
+    paint();
+  });
+
+  var timer=null, ex=$('exit');
+  function endGo(){
+    clearTimeout(timer);
+    go.style.display='none'; setup.style.display='block';
+    try{if(wl){wl.release();wl=null}}catch(e){}
+    try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+    refresh();
+  }
+  ex.addEventListener('pointerdown',function(){timer=setTimeout(endGo,1500)});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ex.addEventListener(ev,function(){clearTimeout(timer)})});
+  go.addEventListener('contextmenu',function(e){e.preventDefault()});
+  refresh();
+})();
+</script>
+</body>
+</html>
