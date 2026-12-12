@@ -13,6 +13,13 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Iterator;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -30,6 +37,10 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
         web.setLongClickable(false);
         web.setHapticFeedbackEnabled(false);
         web.setOnLongClickListener(v -> true);
@@ -71,6 +82,53 @@ public class MainActivity extends Activity {
                     v.vibrate(p, -1);
                 }
             } catch (Exception e) { }
+        }
+
+        @JavascriptInterface
+        public void http(final String id, final String method, final String url,
+                         final String headers, final String body) {
+            new Thread(new Runnable() {
+                public void run() {
+                    int code = 0;
+                    String result = "";
+                    try {
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setRequestMethod(method);
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(20000);
+                        JSONObject h = new JSONObject(headers);
+                        Iterator<String> it = h.keys();
+                        while (it.hasNext()) {
+                            String k = it.next();
+                            c.setRequestProperty(k, h.getString(k));
+                        }
+                        if (body != null && body.length() > 0 && !method.equals("GET")) {
+                            c.setDoOutput(true);
+                            OutputStream os = c.getOutputStream();
+                            os.write(body.getBytes("UTF-8"));
+                            os.close();
+                        }
+                        code = c.getResponseCode();
+                        InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                        if (is != null) {
+                            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                            byte[] buf = new byte[4096];
+                            int n;
+                            while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+                            is.close();
+                            result = bo.toString("UTF-8");
+                        }
+                        c.disconnect();
+                    } catch (Exception e) {
+                        code = 0;
+                        result = "";
+                    }
+                    final String js = "window.__http('" + id + "'," + code + "," + JSONObject.quote(result) + ")";
+                    runOnUiThread(new Runnable() {
+                        public void run() { web.evaluateJavascript(js, null); }
+                    });
+                }
+            }).start();
         }
     }
 }
