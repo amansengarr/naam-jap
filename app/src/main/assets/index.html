@@ -2,13 +2,13 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>नाम जप</title>
 <style>
 :root{--bg:#0b0907;--fg:#efe5d3;--muted:#9a8e7a;--accent:#ff9933;--on:#000;--card:#16120d;--ring:#3a2c18;color-scheme:dark}
 :root[data-theme="light"]{--bg:#fbf6ee;--fg:#2a2118;--muted:#7a6a55;--accent:#d9730d;--on:#fff;--card:#fff;--ring:#e3d3b8;color-scheme:light}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 input{user-select:text;-webkit-user-select:text}
 #app{height:100%;display:flex;flex-direction:column}
 .scr{display:none;flex:1;overflow-y:auto;padding:18px 16px 12px;max-width:520px;width:100%;margin:0 auto}
@@ -21,7 +21,7 @@ h2{font-size:15px;margin:0 0 10px;color:var(--accent)}
 .grid span{font-size:12px;color:var(--muted)}
 .grid small{display:block;font-size:11px;color:var(--muted)}
 .g2{grid-template-columns:repeat(2,1fr);row-gap:14px}
-input[type=text],input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--ring);background:var(--bg);color:var(--fg);font-size:17px}
+input[type=text],input[type=number],input[type=email],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--ring);background:var(--bg);color:var(--fg);font-size:17px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .line{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:12px}
@@ -55,12 +55,34 @@ button.d{background:transparent;color:#d9534f;border:1px solid #d9534f;font-weig
 #go{display:none;position:fixed;inset:0;background:#000;touch-action:none;z-index:9}
 #exit{position:absolute;top:0;left:0;width:90px;height:90px}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--accent);color:var(--on);padding:8px 16px;border-radius:20px;font-size:14px;display:none;z-index:5}
+#auth{display:none;position:fixed;inset:0;overflow-y:auto;background:var(--bg);z-index:20}
+#auth .box{max-width:420px;margin:0 auto;padding:36px 20px}
+#auth .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.5}
+#amsg{min-height:20px;font-size:13px;margin-top:10px;color:#d9534f}
+#amsg.ok{color:#3c9a5f}
+.langs{margin-top:22px}
 </style>
 </head>
 <body>
+<div id="auth">
+ <div class="box">
+  <h1>🕉 नाम जप</h1>
+  <p class="sub">अपने जप का डेटा सुरक्षित रखने के लिए लॉगिन करें।</p>
+  <div class="seg" id="amode"><div class="opt on" data-m="in">लॉगिन</div><div class="opt" data-m="up">साइन अप</div></div>
+  <label>ईमेल</label><input type="email" id="em" autocomplete="email" autocapitalize="none">
+  <label>पासवर्ड</label><input type="password" id="pw" autocomplete="current-password">
+  <div id="pw2w" style="display:none"><label>पासवर्ड दोबारा लिखें</label><input type="password" id="pw2" autocomplete="new-password"></div>
+  <div id="amsg"></div>
+  <button id="abtn">लॉगिन करें</button>
+  <button class="g" id="forgot">पासवर्ड भूल गए?</button>
+  <button class="g" id="guest" style="display:none">बिना लॉगिन आगे बढ़ें</button>
+  <div class="seg langs"><div class="opt" data-l="hi">हिंदी</div><div class="opt" data-l="en">English</div></div>
+ </div>
+</div>
 <div id="app">
  <div class="scr on" id="s_home">
   <h1>🕉 नाम जप</h1>
+  <div id="h_cloud" style="font-size:12px;color:var(--muted);margin:-8px 0 10px"></div>
   <div class="card">
    <div class="grid"><div><b id="h_t">0</b><span>आज का जप</span></div><div><b id="h_m">0</b><span>आज की माला</span></div><div><b id="h_r">108</b><span>माला पूरी होने में</span></div></div>
    <div id="goal" style="display:none;margin-top:12px;font-size:13px;color:var(--muted)"><span id="gtxt"></span><div class="bar"><i id="gbar"></i></div></div>
@@ -89,6 +111,13 @@ button.d{background:transparent;color:#d9534f;border:1px solid #d9534f;font-weig
 
  <div class="scr" id="s_set">
   <h1>⚙️ सेटिंग</h1>
+  <div class="card"><h2>खाता</h2>
+   <div id="acc_email" style="font-size:14px;word-break:break-all"></div>
+   <div id="acc_stat" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+   <button class="g" id="syncb">अभी सिंक करें</button>
+   <button class="d" id="logout">लॉगआउट</button>
+   <button class="g" id="gologin" style="display:none">लॉगिन करें</button>
+  </div>
   <div class="card"><h2>भाषा / Language</h2>
    <div class="seg" data-k="lang"><div class="opt" data-v="hi">हिंदी</div><div class="opt" data-v="en">English</div></div>
   </div>
@@ -133,10 +162,11 @@ button.d{background:transparent;color:#d9534f;border:1px solid #d9534f;font-weig
 <div id="go"><div id="exit"></div><div class="dot" id="dot"></div></div>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
 var K='naamjap.v2',MON=['जन॰','फ़र॰','मार्च','अप्रै॰','मई','जून','जुल॰','अग॰','सित॰','अक्टू॰','नव॰','दिस॰'],WD=['र','सो','मं','बु','गु','शु','श'],MONE=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WDE=['S','M','T','W','T','F','S'];
-var S={days:{},names:['राम'],name:'राम',lang:'hi',theme:'auto',vib:true,vibMs:25,malaMs:250,pos:80,size:84,bright:2,show:false,mala:108,goal:0},wl=null;
+var S={days:{},names:['राम'],name:'राम',lang:'hi',dirty:false,ver:0,uid:'',synced:0,guest:false,theme:'auto',vib:true,vibMs:25,malaMs:250,pos:80,size:84,bright:2,show:false,mala:108,goal:0},wl=null;
 function $(i){return document.getElementById(i)}
 function ds(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 try{var r=localStorage.getItem(K);
@@ -148,19 +178,23 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function sum(o){var t=0;for(var k in o)t+=o[k];return t}
 function dayT(k){return S.days[k]?sum(S.days[k]):0}
 function life(n){var t=0;for(var k in S.days)t+=S.days[k][n]||0;return t}
-function add(n,c){var k=ds(new Date()),d=S.days[k]||(S.days[k]={});d[n]=Math.max(0,(d[n]||0)+c);if(!d[n])delete d[n];save()}
-var EN={'🕉 नाम जप':'🕉 Naam Jap','आज का जप':'Today’s jap','आज की माला':'Today’s malas','माला पूरी होने में':'To complete mala','जप का नाम':'Name to chant','शुरू करें':'Start','रिकॉर्ड सुधारें':'Correct record','जोड़ें':'Add','↶ आख़िरी जप हटाएँ (−1)':'↶ Undo last jap (−1)','कितने जप जोड़ें':'Jap count to add','जप के दौरान बाहर निकलने के लिए ऊपर-बाएँ कोने को डेढ़ सेकंड दबाए रखें, या स्वाइप अप करें।':'To exit while chanting, press and hold the top-left corner for 1.5 seconds, or swipe up.','📊 रिकॉर्ड':'📊 Record','पिछले 7 दिन':'Last 7 days','नाम-वार कुल जप':'Total jap by name','रोज़ का रिकॉर्ड':'Daily record','⚙️ सेटिंग':'⚙️ Settings','थीम':'Theme','स्वचालित':'Auto','डार्क':'Dark','लाइट':'Light','थीम सिर्फ़ मेन्यू स्क्रीन पर लागू होती है। जप वाली स्क्रीन हमेशा काली रहती है।':'Theme applies to menu screens only. The chanting screen always stays black.','कंपन':'Vibration','कंपन चालू रखें':'Vibration on','हर टैप पर कंपन':'Vibration per tap','टेस्ट करें':'Test','माला पूरी होने पर कंपन':'Vibration on mala complete','गोला':'Circle','ऊपर से कितना नीचे':'Position from top','आकार':'Size','चमक':'Brightness','गोले में गिनती दिखाएँ':'Show count in circle','माला और लक्ष्य':'Mala & goal','एक माला में जप':'Jap per mala','रोज़ का लक्ष्य':'Daily goal','डेटा':'Data','आज का रिकॉर्ड शून्य करें':'Reset today’s record','सारा रिकॉर्ड मिटाएँ':'Delete all records','जप':'Jap','रिकॉर्ड':'Record','सेटिंग':'Settings','आज':'Today','इस महीने':'This month','कुल':'Total','लगातार दिन':'Day streak','माला':'malas','बंद':'Off','आज का लक्ष्य: ':'Today’s goal: ','अभी कोई जप दर्ज नहीं है।':'No jap recorded yet.','अभी कोई रिकॉर्ड नहीं है।':'No records yet.','फिर से दबाएँ, पक्का?':'Tap again to confirm','आज का रिकॉर्ड शून्य हुआ':'Today’s record reset','सारा रिकॉर्ड मिट गया':'All records deleted','जप जुड़ गए':'jap added','एक जप हटाया':'One jap removed','आज इस नाम का कोई जप नहीं':'No jap today for this name'};
+function add(n,c){var k=ds(new Date()),d=S.days[k]||(S.days[k]={});d[n]=Math.max(0,(d[n]||0)+c);if(!d[n])delete d[n];touch()}
+var EN={'🕉 नाम जप':'🕉 Naam Jap','आज का जप':'Today’s jap','आज की माला':'Today’s malas','माला पूरी होने में':'To complete mala','जप का नाम':'Name to chant','शुरू करें':'Start','रिकॉर्ड सुधारें':'Correct record','जोड़ें':'Add','↶ आख़िरी जप हटाएँ (−1)':'↶ Undo last jap (−1)','कितने जप जोड़ें':'Jap count to add','जप के दौरान बाहर निकलने के लिए ऊपर-बाएँ कोने को डेढ़ सेकंड दबाए रखें, या स्वाइप अप करें।':'To exit while chanting, press and hold the top-left corner for 1.5 seconds, or swipe up.','📊 रिकॉर्ड':'📊 Record','पिछले 7 दिन':'Last 7 days','नाम-वार कुल जप':'Total jap by name','रोज़ का रिकॉर्ड':'Daily record','⚙️ सेटिंग':'⚙️ Settings','थीम':'Theme','स्वचालित':'Auto','डार्क':'Dark','लाइट':'Light','थीम सिर्फ़ मेन्यू स्क्रीन पर लागू होती है। जप वाली स्क्रीन हमेशा काली रहती है।':'Theme applies to menu screens only. The chanting screen always stays black.','कंपन':'Vibration','कंपन चालू रखें':'Vibration on','हर टैप पर कंपन':'Vibration per tap','टेस्ट करें':'Test','माला पूरी होने पर कंपन':'Vibration on mala complete','गोला':'Circle','ऊपर से कितना नीचे':'Position from top','आकार':'Size','चमक':'Brightness','गोले में गिनती दिखाएँ':'Show count in circle','माला और लक्ष्य':'Mala & goal','एक माला में जप':'Jap per mala','रोज़ का लक्ष्य':'Daily goal','डेटा':'Data','आज का रिकॉर्ड शून्य करें':'Reset today’s record','सारा रिकॉर्ड मिटाएँ':'Delete all records','जप':'Jap','रिकॉर्ड':'Record','सेटिंग':'Settings','आज':'Today','इस महीने':'This month','कुल':'Total','लगातार दिन':'Day streak','माला':'malas','बंद':'Off','आज का लक्ष्य: ':'Today’s goal: ','अभी कोई जप दर्ज नहीं है।':'No jap recorded yet.','अभी कोई रिकॉर्ड नहीं है।':'No records yet.','फिर से दबाएँ, पक्का?':'Tap again to confirm','आज का रिकॉर्ड शून्य हुआ':'Today’s record reset','सारा रिकॉर्ड मिट गया':'All records deleted','जप जुड़ गए':'jap added','एक जप हटाया':'One jap removed','आज इस नाम का कोई जप नहीं':'No jap today for this name','अपने जप का डेटा सुरक्षित रखने के लिए लॉगिन करें।':'Log in to keep your jap data safe.','लॉगिन':'Log in','साइन अप':'Sign up','ईमेल':'Email','पासवर्ड':'Password','पासवर्ड दोबारा लिखें':'Confirm password','पासवर्ड भूल गए?':'Forgot password?','बिना लॉगिन आगे बढ़ें':'Continue without login','लॉगिन करें':'Log in','खाता बनाएँ':'Create account','कृपया रुकें…':'Please wait…','ईमेल और पासवर्ड भरें':'Enter email and password','दोनों पासवर्ड एक जैसे नहीं हैं':'Passwords do not match','इंटरनेट नहीं है, दोबारा कोशिश करें':'No internet, please try again','यह ईमेल पहले से रजिस्टर है':'This email is already registered','ईमेल या पासवर्ड गलत है':'Wrong email or password','पासवर्ड कम से कम 6 अक्षर का रखें':'Password must be at least 6 characters','ईमेल सही नहीं है':'Email is not valid','बहुत बार कोशिश हुई, कुछ देर बाद करें':'Too many attempts, try again later','Firebase में Email/Password चालू नहीं है':'Email/Password sign-in is not enabled in Firebase','कुछ गड़बड़ हुई: ':'Something went wrong: ','पहले ईमेल लिखें':'Enter your email first','रीसेट का लिंक ईमेल पर भेज दिया है':'Password reset link sent to your email','फिर से लॉगिन करें':'Please log in again','अभी क्लाउड लॉगिन चालू नहीं है (config.js भरना बाकी है)':'Cloud login is not set up yet (config.js is not filled)','खाता':'Account','अभी सिंक करें':'Sync now','लॉगआउट':'Log out','लॉगिन नहीं है (डेटा सिर्फ़ इस फ़ोन में है)':'Not logged in (data is only on this phone)','सिंक बाकी है':'Sync pending','आख़िरी सिंक: ':'Last sync: ','अभी सिंक नहीं हुआ':'Not synced yet','सुरक्षित':'Safe','सिंक हो रहा है…':'Syncing…','इंटरनेट नहीं है':'No internet','सिंक में समस्या':'Sync problem','सिंक नहीं हुआ, इंटरनेट चालू करके फिर कोशिश करें':'Not synced. Turn on internet and try again'};
 function L(x){return S.lang==='en'&&EN[x]?EN[x]:x}
 function applyLang(){
  document.documentElement.lang=S.lang;
- var w=document.createTreeWalker($('app'),NodeFilter.SHOW_TEXT),n,skip='#chips,#sum,#bars,#byname,#list,#gtxt';
- while(n=w.nextNode()){
-  if(n.parentNode.closest&&n.parentNode.closest(skip))continue;
-  if(n.__o===undefined)n.__o=n.nodeValue.trim();
-  if(!n.__o)continue;
-  n.nodeValue=L(n.__o);
- }
+ var skip='#chips,#sum,#bars,#byname,#list,#gtxt,#abtn,#amsg,#acc_email,#acc_stat,#h_cloud';
+ [$('app'),$('auth')].forEach(function(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode()){
+   if(n.parentNode.closest&&n.parentNode.closest(skip))continue;
+   if(n.__o===undefined)n.__o=n.nodeValue.trim();
+   if(!n.__o)continue;
+   n.nodeValue=L(n.__o);
+  }
+ });
  $('addn').placeholder=L('कितने जप जोड़ें');
+ renderAuth();renderAcct();
 }
 function nm(){return $('name').value.trim()||'जप'}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},1600)}
@@ -201,18 +235,20 @@ function labels(){
 }
 function after(k){if(k==='lang')applyLang();labels();theme();home();if(k==='lang')record()}
 
+function refreshControls(){
+ document.querySelectorAll('input[data-k]').forEach(function(el){var k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]});
+ document.querySelectorAll('.seg[data-k]').forEach(function(g){var k=g.dataset.k;g.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',String(S[k])===o.dataset.v)})});
+}
 document.querySelectorAll('input[data-k]').forEach(function(el){var k=el.dataset.k;
- if(el.type==='checkbox'){el.checked=!!S[k];el.addEventListener('change',function(){S[k]=el.checked;save();after(k)})}
- else{el.value=S[k];el.addEventListener('input',function(){S[k]=Number(el.value);save();after(k)})}});
+ el.addEventListener(el.type==='checkbox'?'change':'input',function(){S[k]=el.type==='checkbox'?el.checked:Number(el.value);touch();after(k)})});
 document.querySelectorAll('.seg[data-k]').forEach(function(g){var k=g.dataset.k;
- function mark(){g.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',String(S[k])===o.dataset.v)})}
- mark();
- g.addEventListener('click',function(e){var o=e.target.closest('.opt');if(!o)return;S[k]=isNaN(o.dataset.v)?o.dataset.v:Number(o.dataset.v);save();mark();after(k)})});
+ g.addEventListener('click',function(e){var o=e.target.closest('.opt');if(!o)return;S[k]=isNaN(o.dataset.v)?o.dataset.v:Number(o.dataset.v);touch();refreshControls();after(k)})});
+refreshControls();
 $('t1').onclick=function(){buzz(S.vibMs)};
 $('t2').onclick=function(){buzz([S.malaMs,120,S.malaMs])};
 function confirm2(id,txt,fn){var b=$(id),tm;b.onclick=function(){if(b.dataset.arm){clearTimeout(tm);b.textContent=L(txt);delete b.dataset.arm;fn();return}b.dataset.arm=1;b.textContent=L('फिर से दबाएँ, पक्का?');tm=setTimeout(function(){b.textContent=L(txt);delete b.dataset.arm},3000)}}
-confirm2('clrT','आज का रिकॉर्ड शून्य करें',function(){delete S.days[ds(new Date())];save();home();toast(L('आज का रिकॉर्ड शून्य हुआ'))});
-confirm2('clrA','सारा रिकॉर्ड मिटाएँ',function(){S.days={};save();home();toast(L('सारा रिकॉर्ड मिट गया'))});
+confirm2('clrT','आज का रिकॉर्ड शून्य करें',function(){delete S.days[ds(new Date())];touch();home();toast(L('आज का रिकॉर्ड शून्य हुआ'))});
+confirm2('clrA','सारा रिकॉर्ड मिटाएँ',function(){S.days={};touch();home();toast(L('सारा रिकॉर्ड मिट गया'))});
 $('addb').onclick=function(){var n=parseInt($('addn').value,10);if(n>0){add(nm(),n);$('addn').value='';home();toast(n+' '+L('जप जुड़ गए'))}};
 $('undo').onclick=function(){var d=S.days[ds(new Date())];if(d&&d[nm()]>0){add(nm(),-1);home();toast(L('एक जप हटाया'))}else toast(L('आज इस नाम का कोई जप नहीं'))};
 $('name').addEventListener('input',home);
@@ -225,7 +261,7 @@ async function lock(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock
 document.addEventListener('visibilitychange',function(){if($('go').style.display==='block'&&document.visibilityState==='visible')lock()});
 var dot=$('dot');
 $('start').onclick=function(){
- S.name=nm();S.names=[S.name].concat(S.names.filter(function(n){return n!==S.name})).slice(0,8);save();
+ S.name=nm();S.names=[S.name].concat(S.names.filter(function(n){return n!==S.name})).slice(0,8);touch();
  $('app').style.display='none';$('go').style.display='block';
  styleDot(dot,S.size,S.pos,S.bright);dot.textContent=S.show?dayT(ds(new Date())):'';
  try{var el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(function(){})}catch(e){}
@@ -246,11 +282,122 @@ var timer=null,ex=$('exit');
 function endGo(){clearTimeout(timer);$('go').style.display='none';$('app').style.display='flex';
  try{if(wl){wl.release();wl=null}}catch(e){}
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
- home();record()}
+ home();record();sync()}
 ex.addEventListener('pointerdown',function(){timer=setTimeout(endGo,1500)});
 ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ex.addEventListener(ev,function(){clearTimeout(timer)})});
 $('go').addEventListener('contextmenu',function(e){e.preventDefault()});
-$('name').value=S.name;applyLang();labels();theme();home();record();
+
+var CFG=window.FB_CONFIG||{},OK=!!(CFG.apiKey&&CFG.dbUrl&&String(CFG.apiKey).indexOf('PASTE')<0&&String(CFG.dbUrl).indexOf('PASTE')<0),DB=OK?String(CFG.dbUrl).replace(/\/+$/,''):'';
+var SES=null,mode='in',syncing=false,pt=0,HB=0,cbs={},SETK=['theme','lang','vib','vibMs','malaMs','pos','size','bright','show','mala','goal'];
+try{SES=JSON.parse(localStorage.getItem('naamjap.ses')||'null')}catch(e){}
+function saveSes(){try{if(SES)localStorage.setItem('naamjap.ses',JSON.stringify(SES));else localStorage.removeItem('naamjap.ses')}catch(e){}}
+function touch(){S.dirty=true;S.ver++;save();if(SES&&!pt)pt=setTimeout(function(){pt=0;sync()},20000)}
+function fmt(ts){var d=new Date(ts),h=d.getHours(),m=d.getMinutes();return ds(d)+' '+(h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+window.__http=function(id,code,txt){var c=cbs[id];delete cbs[id];if(c)c(code,txt)};
+function http(method,url,headers,body){return new Promise(function(res){
+ var id='h'+(++HB);
+ cbs[id]=function(code,txt){var j=null;try{j=JSON.parse(txt)}catch(e){}res({code:code,json:j})};
+ if(window.AndroidBridge&&AndroidBridge.http){AndroidBridge.http(id,method,url,JSON.stringify(headers||{}),body||'')}
+ else{fetch(url,{method:method,headers:headers||{},body:body||undefined}).then(function(r){return r.text().then(function(t){if(cbs[id])cbs[id](r.status,t)})}).catch(function(){if(cbs[id])cbs[id](0,'')})}
+ setTimeout(function(){if(cbs[id])cbs[id](0,'')},30000);
+})}
+function authCall(path,payload){return http('POST','https://identitytoolkit.googleapis.com/v1/'+path+'?key='+CFG.apiKey,{'Content-Type':'application/json'},JSON.stringify(payload))}
+function errMsg(r){
+ if(r.code===0)return L('इंटरनेट नहीं है, दोबारा कोशिश करें');
+ var m=(r.json&&r.json.error&&r.json.error.message)||'';
+ if(m.indexOf('EMAIL_EXISTS')===0)return L('यह ईमेल पहले से रजिस्टर है');
+ if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return L('ईमेल या पासवर्ड गलत है');
+ if(m.indexOf('WEAK_PASSWORD')===0)return L('पासवर्ड कम से कम 6 अक्षर का रखें');
+ if(m.indexOf('INVALID_EMAIL')===0)return L('ईमेल सही नहीं है');
+ if(m.indexOf('TOO_MANY_ATTEMPTS')===0)return L('बहुत बार कोशिश हुई, कुछ देर बाद करें');
+ if(m.indexOf('OPERATION_NOT_ALLOWED')===0)return L('Firebase में Email/Password चालू नहीं है');
+ return L('कुछ गड़बड़ हुई: ')+m;
+}
+function msg(t,ok){var m=$('amsg');m.className=ok?'ok':'';m.textContent=t||''}
+function renderAuth(){
+ $('abtn').textContent=L(mode==='up'?'खाता बनाएँ':'लॉगिन करें');
+ $('abtn').disabled=!OK;
+ $('guest').style.display=OK?'none':'block';
+ $('forgot').style.display=(OK&&mode==='in')?'block':'none';
+ if(!OK)msg(L('अभी क्लाउड लॉगिन चालू नहीं है (config.js भरना बाकी है)'));
+ document.querySelectorAll('#amode .opt').forEach(function(o){o.classList.toggle('on',o.dataset.m===mode)});
+ document.querySelectorAll('#auth .langs .opt').forEach(function(o){o.classList.toggle('on',o.dataset.l===S.lang)});
+}
+function setMode(m){mode=m;$('pw2w').style.display=m==='up'?'block':'none';renderAuth()}
+function renderAcct(x){
+ var g=!SES;
+ $('acc_email').textContent=SES?SES.email:L('लॉगिन नहीं है (डेटा सिर्फ़ इस फ़ोन में है)');
+ $('syncb').style.display=g?'none':'block';$('logout').style.display=g?'none':'block';$('gologin').style.display=g?'block':'none';
+ var st='';
+ if(SES)st=x?L(x):(syncing?L('सिंक हो रहा है…'):(S.dirty?L('सिंक बाकी है'):(S.synced?L('आख़िरी सिंक: ')+fmt(S.synced):L('अभी सिंक नहीं हुआ'))));
+ $('acc_stat').textContent=st;
+ $('h_cloud').textContent=SES?(syncing?'☁️ '+L('सिंक हो रहा है…'):(S.dirty?'☁️ '+L('सिंक बाकी है'):'☁️ '+L('सुरक्षित'))):'';
+}
+function showAuth(){$('app').style.display='none';$('auth').style.display='block';$('pw').value='';$('pw2').value='';setMode('in')}
+function enterApp(){$('auth').style.display='none';$('app').style.display='flex';$('name').value=S.name;renderAcct();home();record()}
+function forceLogout(){SES=null;saveSes();showAuth();msg(L('फिर से लॉगिन करें'))}
+async function getToken(){
+ if(SES.exp>Date.now()+60000)return SES.id;
+ var r=await http('POST','https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{'Content-Type':'application/x-www-form-urlencoded'},'grant_type=refresh_token&refresh_token='+encodeURIComponent(SES.refresh));
+ if(r.code===200&&r.json&&r.json.id_token){SES.id=r.json.id_token;SES.refresh=r.json.refresh_token||SES.refresh;SES.exp=Date.now()+Number(r.json.expires_in||3600)*1000;saveSes();return SES.id}
+ if(r.code===400)forceLogout();
+ return null;
+}
+async function cloudGet(){var t=await getToken();if(!t)return{err:'net'};var r=await http('GET',DB+'/users/'+SES.uid+'.json?auth='+t);if(r.code===200)return{data:r.json};return{err:r.code===0?'net':'srv'}}
+function payload(){var st={};SETK.forEach(function(k){st[k]=S[k]});return JSON.stringify({days:S.days,names:S.names,settings:st})}
+async function cloudPut(){var t=await getToken();if(!t)return{ok:false};var r=await http('PUT',DB+'/users/'+SES.uid+'.json?auth='+t,{'Content-Type':'application/json'},JSON.stringify({data:payload(),t:Date.now()}));return{ok:r.code===200}}
+function mergeDays(a,b){var o={};[a,b].forEach(function(x){for(var d in x){o[d]=o[d]||{};for(var n in x[d])o[d][n]=Math.max(o[d][n]||0,x[d][n])}});return o}
+async function sync(){
+ if(!OK||!SES||syncing)return;
+ syncing=true;renderAcct();
+ var g=await cloudGet();
+ if(g.err){syncing=false;renderAcct(g.err==='net'?'इंटरनेट नहीं है':'सिंक में समस्या');return}
+ var c=null;try{if(g.data&&g.data.data)c=JSON.parse(g.data.data)}catch(e){}
+ if(c){
+  if(S.dirty){S.days=mergeDays(S.days,c.days||{});(c.names||[]).forEach(function(n){if(S.names.indexOf(n)<0)S.names.push(n)});S.names=S.names.slice(0,8)}
+  else{S.days=c.days||{};if(c.names&&c.names.length)S.names=c.names;if(c.settings)SETK.forEach(function(k){if(c.settings[k]!==undefined)S[k]=c.settings[k]})}
+ }
+ var ok=true;
+ if(S.dirty){var v=S.ver,r=await cloudPut();ok=r.ok;if(ok&&S.ver===v)S.dirty=false}
+ if(ok)S.synced=Date.now();
+ syncing=false;save();
+ refreshControls();theme();applyLang();labels();home();record();renderAcct(ok?'':'इंटरनेट नहीं है');
+}
+async function doAuth(){
+ var em=$('em').value.trim(),pw=$('pw').value;
+ if(!em||!pw){msg(L('ईमेल और पासवर्ड भरें'));return}
+ if(mode==='up'&&pw!==$('pw2').value){msg(L('दोनों पासवर्ड एक जैसे नहीं हैं'));return}
+ $('abtn').disabled=true;$('abtn').textContent=L('कृपया रुकें…');msg('');
+ var r=await authCall(mode==='up'?'accounts:signUp':'accounts:signInWithPassword',{email:em,password:pw,returnSecureToken:true});
+ $('abtn').disabled=false;renderAuth();
+ if(r.code!==200||!r.json||!r.json.idToken){msg(errMsg(r));return}
+ var uid=r.json.localId;
+ SES={uid:uid,email:em,refresh:r.json.refreshToken,id:r.json.idToken,exp:Date.now()+Number(r.json.expiresIn||3600)*1000};saveSes();
+ if(S.uid&&S.uid!==uid){S.days={};S.names=['राम'];S.dirty=false}
+ else if(!S.uid&&Object.keys(S.days).some(function(k){return dayT(k)>0}))S.dirty=true;
+ S.uid=uid;S.guest=false;save();
+ $('pw').value='';$('pw2').value='';
+ enterApp();sync();
+}
+async function doLogout(){
+ if(S.dirty){await sync();if(S.dirty){toast(L('सिंक नहीं हुआ, इंटरनेट चालू करके फिर कोशिश करें'));return}}
+ S.days={};S.names=['राम'];S.uid='';S.dirty=false;S.synced=0;SES=null;saveSes();save();showAuth();
+}
+$('amode').addEventListener('click',function(e){var o=e.target.closest('.opt');if(o){setMode(o.dataset.m);msg('')}});
+$('abtn').onclick=doAuth;
+$('forgot').onclick=async function(){
+ var em=$('em').value.trim();if(!em){msg(L('पहले ईमेल लिखें'));return}
+ var r=await authCall('accounts:sendOobCode',{requestType:'PASSWORD_RESET',email:em});
+ if(r.code===200)msg(L('रीसेट का लिंक ईमेल पर भेज दिया है'),true);else msg(errMsg(r));
+};
+$('guest').onclick=function(){S.guest=true;save();enterApp()};
+$('gologin').onclick=showAuth;
+$('syncb').onclick=function(){sync()};
+confirm2('logout','लॉगआउट',function(){doLogout()});
+document.querySelector('#auth .langs').addEventListener('click',function(e){var o=e.target.closest('.opt');if(!o)return;S.lang=o.dataset.l;touch();refreshControls();after('lang')});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&S.dirty)sync()});
+$('name').value=S.name;setMode('in');applyLang();labels();theme();home();record();
+if(OK&&SES){enterApp();sync()}else if(!OK&&S.guest){enterApp()}else showAuth();
 })();
 </script>
 </body>
